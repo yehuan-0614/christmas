@@ -191,6 +191,10 @@ body { position: relative; font-family: var(--mono); }
 
 
 
+
+
+
+
 <!--LYRICS_START-->
 <style>
   #lyrics {
@@ -251,7 +255,6 @@ body { position: relative; font-family: var(--mono); }
   }
 </style>
 <!--LYRICS_END-->
-
 <!--FONT_START-->
 <style>
 @font-face {
@@ -1732,6 +1735,10 @@ function startWinterScene(canvas, settings = {}) {
 
 
 
+
+
+
+
 <!--LYRICS_START-->
 <div id="lyrics"><div id="lyrics-track"><div class="lyric-line">周杰伦：</div>
 <div class="lyric-line">驯鹿的响铃 和雪花的相遇</div>
@@ -1798,7 +1805,9 @@ function startWinterScene(canvas, settings = {}) {
 
   function lyricTime() {
     const now = performance.now();
-    virtual += (now - lastTick) / 1000;
+    // 防止切后台回来后一次跳很大一段
+    const dt = Math.min((now - lastTick) / 1000, 0.2);
+    virtual += dt;
     lastTick = now;
     // 音乐真的在播放才跟它的时间轴
     if (audio && audio.getAttribute("src") && !audio.paused && audio.currentTime > 0.2) {
@@ -1808,6 +1817,11 @@ function startWinterScene(canvas, settings = {}) {
     // 自动播放被拦截 / 用户还没点音乐时，用虚拟时钟继续滚动
     return virtual - 0.4;
   }
+  // 页面回到前台时重置计时，避免歌词跳帧
+  document.addEventListener("visibilitychange", () => {
+    lastTick = performance.now();
+    if (!document.hidden && audio) lastTick = performance.now();
+  });
 
   function centerOn(index) {
     const node = nodes[index];
