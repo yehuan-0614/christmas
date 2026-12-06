@@ -1807,6 +1807,8 @@ function startWinterScene(canvas, settings = {}) {
 
 
 
+
+
 <!--DECO_START-->
 <style>
   #deco {
@@ -1918,23 +1920,24 @@ function startWinterScene(canvas, settings = {}) {
     box.appendChild(d);
   }
 
-  // ===== 树下：围着树干的一圈礼物和铃铛（近大远小） =====
+  // ===== 树下礼物已按要求撤掉（会挡住祝福语名字） =====
+  // 如需恢复：取消下面两段注释即可
+  /*
   const kinds = ["giftRed", "giftWhite", "bell", "ball", "cane", "ballWhite"];
   const N = 11;
   for (let i = 0; i < N; i++) {
-    // 前半个椭圆弧：15° ~ 165°，中间最近（最大）
     const deg = 15 + (150 * i) / (N - 1);
     const th = (deg * Math.PI) / 180;
     const x = 50 + 16.5 * Math.cos(th);
     const y = 82.5 + 5.2 * Math.sin(th);
-    const size = 2.5 + 2.4 * Math.sin(th);   // 前面的大，两侧小
+    const size = 2.5 + 2.4 * Math.sin(th);
     const kind = kinds[i % kinds.length];
     add(kind, x, y, size, "bob", (i * 0.41) % 4.2);
   }
-  // 后排两个，露出一点，增加厚度感
   [[34.5, 80.2, 2.4, "giftWhite"], [65.5, 80.0, 2.4, "giftRed"]].forEach((it, i) => {
     add(it[3], it[0], it[1], it[2], "bob", 1.7 + i * 0.6);
   });
+  */
 
   // ===== 星星周围：一圈小铃铛 + 星尘 =====
   const ring = [
