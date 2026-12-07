@@ -2013,6 +2013,7 @@ function startWinterScene(canvas, settings = {}) {
 })();
 </script>
 <!--DECO_END-->
+
 <!--AUTOPLAY_START-->
 <script>
 (() => {
@@ -2030,9 +2031,17 @@ function startWinterScene(canvas, settings = {}) {
     }
   }
 
-  // 用户第一次交互（点击/触摸/滚动/按键）立刻开播
-  ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel", "scroll"].forEach((ev) => {
-    document.addEventListener(ev, kick, { passive: true });
+  window.__autoKicks = 0;
+  function kick2() { window.__autoKicks++; kick(); }
+  // 多种方式挂载，确保一定能触发
+  document.addEventListener("pointerdown", kick2, true);
+  document.addEventListener("click", kick2, true);
+  document.addEventListener("touchstart", kick2, { passive: true });
+  window.addEventListener("scroll", kick2, { passive: true });
+  if (document.body) { document.body.onclick = kick2; document.body.ontouchstart = kick2; }
+  document.addEventListener("DOMContentLoaded", function () {
+    if (document.body) { document.body.onclick = kick2; document.body.ontouchstart = kick2; }
+    window.__autoReady = true;
   });
 
   // 打开就尝试一次，能播就直接播
