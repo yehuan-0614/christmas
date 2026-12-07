@@ -2013,5 +2013,33 @@ function startWinterScene(canvas, settings = {}) {
 })();
 </script>
 <!--DECO_END-->
+<!--AUTOPLAY_START-->
+<script>
+(() => {
+  const audio = document.getElementById("soundtrack");
+  if (!audio) return;
+  let armed = true;
+
+  function kick() {
+    if (!armed) return;
+    const p = audio.play();
+    if (p && p.catch) {
+      p.then(() => { armed = false; }).catch(() => {});
+    } else {
+      armed = false;
+    }
+  }
+
+  // 用户第一次交互（点击/触摸/滚动/按键）立刻开播
+  ["pointerdown", "touchstart", "mousedown", "click", "keydown", "wheel", "scroll"].forEach((ev) => {
+    document.addEventListener(ev, kick, { passive: true });
+  });
+
+  // 打开就尝试一次，能播就直接播
+  setTimeout(kick, 250);
+  audio.addEventListener("canplaythrough", kick, { once: true });
+})();
+</script>
+<!--AUTOPLAY_END-->
 </body>
 </html>
