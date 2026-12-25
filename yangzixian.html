@@ -295,7 +295,7 @@ body { position: relative; font-family: var(--mono); }
     </div>
     <div class="code-view" aria-live="off"><div class="code-lines"></div></div>
 </aside>
-<audio id="soundtrack" loop preload="metadata" src="https://cdn.jsdelivr.net/gh/yehuan-0614/christmas@main/soundtrack.m4a"></audio>
+<audio id="soundtrack" loop preload="auto" autoplay playsinline src="https://cdn.jsdelivr.net/gh/yehuan-0614/christmas@main/soundtrack.m4a"></audio>
 <button id="music-button" type="button" aria-label="背景音乐" title="播放音乐" aria-pressed="false">
     <span class="music-indicator" aria-hidden="true"></span>音乐
 </button>
@@ -2016,39 +2016,57 @@ function startWinterScene(canvas, settings = {}) {
 
 <!--AUTOPLAY_START-->
 <script>
-(() => {
-  const audio = document.getElementById("soundtrack");
+(function () {
+  var audio = document.getElementById("soundtrack");
   if (!audio) return;
-  let armed = true;
+  try { audio.autoplay = true; audio.playsInline = true; audio.preload = "auto"; } catch (e) {}
 
+  var armed = true;
   function kick() {
     if (!armed) return;
-    const p = audio.play();
-    if (p && p.catch) {
-      p.then(() => { armed = false; }).catch(() => {});
+    if (!audio.paused && !audio.ended) { armed = false; return; }
+    var p = audio.play();
+    if (p && p.then) {
+      p.then(function () { armed = false; }).catch(function () {});
     } else {
       armed = false;
     }
   }
-
   window.__autoKicks = 0;
   function kick2() { window.__autoKicks++; kick(); }
-  // 多种方式挂载，确保一定能触发
+
+  // 微信内置浏览器：拿到 JS Bridge 的播放许可，尽量真正做到“点进去就播”
+  function wxKick() {
+    kick();
+    try {
+      WeixinJSBridge.invoke("getNetworkType", {}, function () { setTimeout(kick, 0); });
+    } catch (e) {}
+  }
+  if (window.WeixinJSBridge) wxKick();
+  document.addEventListener("WeixinJSBridgeReady", wxKick, false);
+  window.addEventListener("WeixinJSBridgeReady", wxKick, false);
+
+  // 普通浏览器：首次触摸 / 点击 / 按键 / 滚动立即起播
   document.addEventListener("pointerdown", kick2, true);
   document.addEventListener("click", kick2, true);
   document.addEventListener("touchstart", kick2, { passive: true });
+  document.addEventListener("touchend", kick2, { passive: true });
+  document.addEventListener("keydown", kick2, true);
   window.addEventListener("scroll", kick2, { passive: true });
-  if (document.body) { document.body.onclick = kick2; document.body.ontouchstart = kick2; }
-  document.addEventListener("DOMContentLoaded", function () {
-    if (document.body) { document.body.onclick = kick2; document.body.ontouchstart = kick2; }
-    window.__autoReady = true;
-  });
+  window.addEventListener("focus", kick);
+  window.addEventListener("pageshow", kick);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
 
-  // 打开就尝试一次，能播就直接播
+  // 多尝试几次，能手动播就直接播
+  setTimeout(kick, 0);
   setTimeout(kick, 250);
+  setTimeout(kick, 800);
+  audio.addEventListener("canplay", kick, { once: true });
   audio.addEventListener("canplaythrough", kick, { once: true });
+  audio.addEventListener("loadeddata", kick, { once: true });
 })();
 </script>
 <!--AUTOPLAY_END-->
+
 </body>
 </html>
